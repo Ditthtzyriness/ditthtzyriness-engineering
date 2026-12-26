@@ -1,0 +1,38 @@
+# Self-contained CI template for this repository.
+# To enable: copy to .github/workflows/ci.yml (requires a git credential with the `workflow` scope).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile scripts
+        run: python3 -m py_compile scripts/*.py
+
+      - name: Check generated AI adapters are in sync
+        run: python3 scripts/sync_rules.py --check
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Self-audit repository with engineering gate
+        run: python3 scripts/gate.py --repo . --run "python3 -m unittest discover -s tests -q"
+
+      - name: Upload gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engineering-gate-report
+          path: .engineering-gate/report.json
+          if-no-files-found: warn
+          retention-days: 14

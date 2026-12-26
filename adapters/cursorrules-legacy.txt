@@ -1,0 +1,1 @@
+# Legacy .cursorrules fallback: paste rules/core.md here for older Cursor versions.

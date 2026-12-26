@@ -1,0 +1,4 @@
+# Merge into your project .aider.conf.yml (do not overwrite existing settings).
+read:
+  - AGENTS.md
+  - rules/core.md

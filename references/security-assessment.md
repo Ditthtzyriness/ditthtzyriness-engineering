@@ -1,86 +1,44 @@
 # Authorized Application Security Assessment
 
-This playbook is for defensive security work and explicitly authorized testing.
+Defensive engineering and explicitly authorized assessments only.
 
-## 1. Authorization and scope
+## 1. Authorization and scope gate (hard stop)
 
-Record:
-- Asset owner and authorization reference.
-- Exact domains, IP ranges, applications, APIs, and environments in scope.
-- Excluded systems, accounts, and data.
-- Permitted methods and intensity.
-- Test window, rate limits, emergency contact, and stop conditions.
-- Whether test accounts and synthetic data are available.
+Before any active probing or exploit validation, confirm:
+- Asset owner and explicit authorization basis (own project, written engagement, public bug bounty policy URL + rules).
+- Exact in-scope domains, IP ranges, apps, APIs, mobile packages, and environments. Confirm test vs production.
+- Explicit exclusions (third-party SaaS dependencies, other customers' accounts, payment providers' production hosts).
+- Allowed methods and intensity: passive review, rate-limited requests, fuzzing budget, whether account creation is allowed.
+- Test accounts and synthetic data availability; stop conditions and reporting contact.
 
-If scope or authorization is unclear, stop before active testing. Do not infer permission from public accessibility.
+If authorization or scope is unclear, DO NOT run active scans. Offer source-code review, local Docker lab reproduction, or a written test plan. Public reachability never implies permission.
 
-## 2. Reconnaissance and threat modeling
+## 2. Safe validation order (least harmful first)
 
-Map:
-- Assets and sensitive data.
-- Entry points and exposed interfaces.
-- Trust boundaries and privileged operations.
-- Authentication and authorization flows.
-- Third-party integrations and secrets boundaries.
-- Important business invariants.
+1. Source code, route definitions, middleware order, and configuration review.
+2. Secret and dependency scanning on local files (use `devsecops-guard` or repository-approved scanners).
+3. Passive inspection of headers, cookies, TLS config, and exposed client bundles.
+4. Authentication/authorization checks with your own test accounts A and B (horizontal/vertical IDOR without touching real users' records — create two synthetic resources and cross-access only those).
+5. Minimal non-destructive proof of concept: demonstrate impact with the smallest synthetic marker (e.g. reading a canary string, DNS callback to your own listener), never bulk data download or shell persistence.
+6. Document redacted evidence, root cause, and fix; apply fix; retest to close.
 
-For each threat, identify actor capability, preconditions, affected asset, impact, and existing controls.
+## 3. OWASP and business-logic review checklist
 
-## 3. Safe validation order
+- **Access control:** missing middleware on sibling routes, object ID lookup without owner/tenant predicate, mass assignment (binding `role`/`isAdmin` from request body), path normalization bypass (`/api/../admin`), method override headers.
+- **Authentication & session:** weak password policy/hashing (bcrypt/argon2 required), token invalidation on logout/password reset, reset token entropy and expiry, MFA bypass via alternate flows, JWT `alg` confusion/`none` acceptance/weak HMAC secret, session fixation, cookie flags (`HttpOnly`, `Secure`, appropriate `SameSite`).
+- **Injection:** SQL (parameterized only), command injection (`exec`/`shell=True` with user input), template injection, NoSQL operator injection (`$where`, JSON body keys), header/log CRLF injection, unsafe `unserialize`/`pickle`/`yaml.load` (unsafe loader).
+- **XSS / CSRF / SSRF:** reflected/stored/DOM XSS sinks, CSRF on cookie-authenticated state-changing endpoints (SameSite + CSRF token), SSRF on URL fetchers/webhook testers/avatar importers (DNS rebinding, redirect to `169.254.169.254`, IPv6 loopback, decimal/hex IP encodings).
+- **File handling:** unrestricted extension/content-type spoofing, polyglot files, path traversal on download/archive extraction (Zip Slip), SVG script execution, storage key collision.
+- **Webhooks & callbacks:** missing signature check, comparing non-HMAC or non-constant-time hash, parsing JSON before signature check, replay without event-id deduplication, trusting redirect URL query params as payment proof.
+- **Crypto & secrets:** hardcoded keys (run `gate.py`), ECB mode, static IVs, MD5/SHA1 for password hashing, custom encryption, secrets in logs/URLs/analytics/frontend bundles.
+- **Supply chain & build:** unpinned CI actions/base images, untrusted PR scripts with secrets in CI (`pull_request_target` danger), postinstall scripts from typosquatted packages, source maps or `.git` exposed in production.
 
-1. Source and configuration review.
-2. Dependency and secret scanning using approved tools.
-3. Passive endpoint and header inspection.
-4. Tests against local or staging systems with test accounts.
-5. Non-destructive validation of suspected weaknesses.
-6. Minimal proof of impact within the agreed scope.
+## 4. Risk rating and reporting
 
-Do not access real customer records, alter production data, establish persistence, evade monitoring, or extract secrets to prove a finding.
+Rate by realistic exploitability and impact (privileges needed, user interaction, exposure, data sensitivity, mitigations). Use CVSS only with complete vector assumptions stated; never inflate severity.
 
-## 4. OWASP-oriented review
+Report each finding using `templates/code-review.md` adapted to security: title, severity, affected endpoint/component, preconditions, minimal safe reproduction steps, redacted proof, impact, root cause, server-side fix, regression test, retest result.
 
-Review relevant categories such as:
-- Broken access control and object-level authorization.
-- Authentication and session management failures.
-- Injection and unsafe interpreter boundaries.
-- Insecure design and missing abuse controls.
-- Security misconfiguration.
-- Vulnerable or untrusted components.
-- Cryptographic failures and sensitive-data exposure.
-- Integrity failures in software/data pipelines.
-- Logging, alerting, and monitoring gaps.
-- Server-side request forgery and unsafe outbound requests.
+## Stop conditions (mandatory immediate halt)
 
-Use current authoritative references when a specific standard or vulnerability classification matters. Do not assume every application has every vulnerability class.
-
-## 5. Risk rating
-
-Rate findings using impact and exploitability, considering:
-- Confidentiality, integrity, and availability.
-- Privilege required and user interaction.
-- Reachability and exposure.
-- Data sensitivity and scope.
-- Existing mitigations and realistic preconditions.
-
-Use CVSS only when enough evidence exists to score it responsibly. Explain assumptions.
-
-## 6. Report structure
-
-Each finding should contain:
-- Title and severity.
-- Affected asset and component.
-- Preconditions and scope.
-- Safe reproduction steps.
-- Minimal redacted evidence.
-- Security and business impact.
-- Root cause.
-- Remediation guidance.
-- Retest result and residual risk.
-
-## 7. Remediation and retest
-
-Prefer fixes that enforce the security invariant at the trusted server-side boundary. Add regression tests, review adjacent endpoints, and verify that the fix does not break legitimate flows. Close findings only after retest evidence is recorded.
-
-## Stop conditions
-
-Stop immediately if testing reaches an out-of-scope asset, exposes real sensitive data, causes unexpected service degradation, or behaves more destructively than authorized. Notify the owner through the agreed channel.
+Stop active testing immediately if you encounter: out-of-scope infrastructure or third-party hosts, real customer PII/payment data, unexpected service degradation or errors, WAF/lockout impact on real users, or exploit behavior exceeding authorized scope. Preserve minimal evidence locally, notify the agreed owner, and do not attempt further exploitation on that path.

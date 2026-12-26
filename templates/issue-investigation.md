@@ -1,40 +1,42 @@
 # Issue Investigation
 
-## Summary
-Describe the defect in one sentence.
+## Summary (one sentence)
 
-## Expected behavior
-
-## Actual behavior
+## Expected vs actual behavior
+- Expected:
+- Actual:
 
 ## Environment
-- Application/version:
-- Runtime/platform:
-- Relevant configuration:
+- App/commit/version:
+- Runtime/framework/DB versions:
+- Relevant config/feature flags (values redacted if sensitive):
 
-## Reproduction
+## Minimal reproduction
 1.
 2.
 3.
+- Reproducibility: deterministic / intermittent (rate + conditions)
 
-## Evidence
-- Logs/traces:
-- Recent changes:
-- Frequency/blast radius:
+## Evidence (redacted — no secrets or customer PII)
+- Stack trace / error codes:
+- Logs / traces / correlation IDs:
+- Recent commits or deploys:
+- Blast radius:
 
-## Hypotheses
-| Hypothesis | Evidence for/against | Experiment | Result |
-|---|---|---|---|
+## Hypotheses and experiments (change one variable per experiment)
+| Rank | Hypothesis | Evidence for/against | Experiment | Result | Ruled out? |
+|---|---|---|---|---|---|
 
-## Root cause
+## Root cause (proven mechanism, not guess)
 
-## Fix
+## Fix (narrowest root-cause change) and any interim workaround (labeled as workaround)
 
-## Regression coverage
+## Regression test
+- Test location:
+- Demonstrated failing before fix: YES / NO / NOT RUN (reason)
 
-## Verification
-- [ ] Focused test
-- [ ] Adjacent tests
-- [ ] Static checks/build
+## Verification after final edit
+| Command | Exit code | Result |
+|---|---:|---|
 
-## Remaining risks
+## Remaining risks and follow-ups

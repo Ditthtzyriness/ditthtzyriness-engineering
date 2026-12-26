@@ -2,26 +2,36 @@
 
 ## System and purpose
 
-## Scope and authorization
+## Scope and authorization (required before active testing)
+- In-scope assets:
+- Explicitly out-of-scope assets:
+- Authorization basis:
 
-## Assets
-| Asset | Sensitivity | Owner |
+## Assets and data classification
+| Asset / data class | Sensitivity | Owner | Storage / flow |
+|---|---|---|---|
+
+## Entry points and trust boundaries
+- HTTP/RPC/webhook endpoints:
+- Background jobs / queues:
+- File uploads / parsers:
+- External third-party integrations and secret holders:
+
+## Actors and assumed capabilities
+| Actor (anonymous, auth user, tenant admin, malicious tenant, supply chain) | Capability | Goal |
 |---|---|---|
 
-## Entry points
+## Threat scenarios (STRIDE + business abuse)
+| ID | Threat scenario | Preconditions | Impact | Existing control (verified in code?) | Proposed mitigation | Residual risk |
+|---|---|---|---|---|---|---|
 
-## Trust boundaries
+## Business logic abuse cases
+(e.g. coupon reuse race, price tampering, webhook replay, negative-quantity refund)
 
-## Actors and capabilities
-
-## Threat scenarios
-| Threat | Preconditions | Impact | Existing controls | Proposed mitigation |
-|---|---|---|---|---|
-
-## Abuse cases
+## Validation plan (synthetic accounts and data only)
+| Scenario | Safe test method | Expected secure behavior | Owner |
+|---|---|---|---|
 
 ## Assumptions and exclusions
 
-## Validation plan
-
-## Residual risks
+## Residual risks and acceptance owner

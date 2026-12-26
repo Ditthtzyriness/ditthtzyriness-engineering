@@ -1,23 +1,28 @@
 # Code Review
 
-## Scope and context
+## Scope and evidence reviewed
+- Diff range / PR / files:
+- Related requirements or issue:
 
-## Findings
-### [Severity] Finding title
-- Location:
-- Evidence:
-- Impact:
-- Preconditions:
-- Recommendation:
-- Regression test:
+## Findings (ranked by severity; omit empty severities)
 
-## Positive observations
+### [Critical|High|Medium|Low] Concrete title
+- **Location:** `path/file.ext:LINE` (symbol)
+- **Evidence:** what the code does now
+- **Failure scenario:** specific inputs/state/preconditions -> wrong outcome
+- **Impact:** user/data/security/operational consequence
+- **Minimal fix:** concrete correction
+- **Regression test:** test name/assertion that catches it
 
-## Verification performed
-- [ ] Tests
-- [ ] Type checks/lint
-- [ ] Build
-- [ ] Security checks
+## Non-blocking observations (optional, separate from defects)
 
-## Overall assessment
-State whether the change is ready, needs changes, or needs more evidence. Explain briefly.
+## Verification performed (actual commands only)
+| Check | Command | Exit code | Status |
+|---|---|---:|---|
+| Tests | | | |
+| Typecheck / lint | | | |
+| Build | | | |
+| Security checks | | | |
+
+## Verdict
+`Ready` / `Needs changes` / `Needs evidence` — one-sentence justification and any checks required before merge.
